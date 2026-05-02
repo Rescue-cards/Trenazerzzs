@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lifepak 15 - Urgentní Simulátor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- START SCREEN -->
+    <div id="start-screen" class="modal-overlay">
+        <div class="modal-content" style="text-align: center; background: var(--lp-bg); border-color: var(--lp-yellow);">
+            <h1 style="color: var(--lp-yellow); font-size: 3rem; margin-bottom: 20px;">ZZS TRENAŽÉR</h1>
+            <p style="margin-bottom: 30px; color: #888;">Simulace reálných výjezdů urgentní medicíny</p>
+            <button id="btn-random-case" class="lp-btn" style="font-size: 1.5rem; padding: 20px 40px; background: var(--lp-yellow); color: black;">NÁHODNÝ PŘÍPAD</button>
+        </div>
+    </div>
+
+    <!-- HANDOVER MODAL -->
+    <div id="handover-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 600px; background: #111; border-color: var(--lp-yellow);">
+            <h2 style="color: var(--lp-yellow); margin-bottom: 15px;">PŘEDÁVACÍ ZPRÁVA</h2>
+            <p style="font-size: 0.8rem; margin-bottom: 10px;">Pacient je připraven k předání. Vyplňte hlášení pro lékaře příjmu:</p>
+            
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="display:block; font-size: 0.7rem; color: #888;">PRACOVNÍ DIAGNÓZA:</label>
+                <select id="handover-diag" class="lp-input" style="width: 100%; padding: 5px; background: #222; color: white;">
+                    <option value="">-- Vyberte diagnózu --</option>
+                    <option value="overdose">Intoxikace Opioidy</option>
+                    <option value="hypo">Hypoglykémie / DM</option>
+                    <option value="sepsis">Septický šok / Sepsis</option>
+                    <option value="anaphylaxis">Anafylaktický šok</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="display:block; font-size: 0.7rem; color: #888;">HLÁŠENÍ (Symptomy, léčba, stav):</label>
+                <textarea id="handover-text" class="lp-input" style="width: 100%; height: 120px; background: #222; color: white; padding: 10px; resize: none;" placeholder="Zde napište své hlášení... (např. Pacient nalezen v bezvědomí, podán Naloxon, nyní GCS 15...)"></textarea>
+            </div>
+
+            <button id="btn-submit-handover" class="lp-btn" style="width: 100%; background: var(--lp-yellow); color: black; font-weight: bold;">PŘEDAT PACIENTA</button>
+        </div>
+    </div>
+
+    <!-- ANAMNESIS MODAL -->
+    <div id="history-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>ANAMNÉZA (SAMPLED)</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <button class="lp-btn q-btn" data-q="s">S (Symptoms) - Co vás trápí?</button>
+                <button class="lp-btn q-btn" data-q="a">A (Allergies) - Alergie?</button>
+                <button class="lp-btn q-btn" data-q="m">M (Medications) - Léky?</button>
+                <button class="lp-btn q-btn" data-q="p">P (Past History) - Nemoci?</button>
+                <button class="lp-btn q-btn" data-q="l">L (Last Meal) - Poslední jídlo?</button>
+                <button class="lp-btn q-btn" data-q="e">E (Events) - Jak se to stalo?</button>
+            </div>
+            <div id="q-response" style="background: #222; padding: 15px; border-radius: 5px; min-height: 50px; color: var(--lp-yellow); font-style: italic;">
+                Vyberte otázku...
+            </div>
+            <button id="close-history" class="lp-btn" style="width: 100%; margin-top: 20px;">Zavřít</button>
+        </div>
+    </div>
+
+    <!-- DEBRIEFING SCREEN -->
+    <div id="debrief-screen" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 600px; background: #111; border-color: var(--lp-yellow);">
+            <h2 id="debrief-title" style="margin-bottom: 20px;">VYHODNOCENÍ ZÁSAHU</h2>
+            <div id="debrief-content" style="text-align: left; margin-bottom: 20px; line-height: 1.5; max-height: 400px; overflow-y: auto;">
+                <!-- Summary items will appear here -->
+            </div>
+            <button id="btn-debrief-close" class="lp-btn" style="width: 100%; background: var(--lp-yellow); color: black;">DALŠÍ VÝJEZD</button>
+        </div>
+    </div>
+
+    <div class="main-wrapper hidden" id="main-ui">
+        <!-- LEFT: LIFEPAK 15 -->
+        <div class="lifepak-15">
+            <div class="monitor-header">
+                <span class="p-id">PACIENT: NEZNÁMÝ</span>
+                <span id="transport-timer" style="color: var(--lp-yellow); font-weight: bold; margin-left: 20px;"></span>
+                <button id="btn-next-case" class="lp-btn hidden" style="margin-left: auto; height: 30px; padding: 0 15px; background: #333;">DALŠÍ PŘÍPAD</button>
+            </div>
+            <div class="screen">
+                <div class="waveforms">
+                    <div class="waveform-box">
+                        <span class="wave-label v-hr">II</span>
+                        <canvas id="ecg-canvas" class="wave-canvas"></canvas>
+                    </div>
+                    <div class="waveform-box">
+                        <span class="wave-label v-spo2">SpO2</span>
+                        <canvas id="pleth-canvas" class="wave-canvas"></canvas>
+                    </div>
+                    <div class="waveform-box">
+                        <span class="wave-label v-co2">CO2</span>
+                        <canvas id="co2-canvas" class="wave-canvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="vitals-column">
+                    <div class="vital-block">
+                        <span class="v-label v-hr">HR</span>
+                        <div class="v-value v-hr" id="v-hr">--</div>
+                        <span class="v-unit">BPM</span>
+                    </div>
+                    <div class="vital-block">
+                        <span class="v-label v-spo2">SpO2</span>
+                        <div class="v-value v-spo2" id="v-spo2">--</div>
+                        <span class="v-unit">%</span>
+                    </div>
+                    <div class="vital-block">
+                        <span class="v-label v-co2">EtCO2</span>
+                        <div class="v-value v-co2" id="v-co2">--</div>
+                        <span class="v-unit">mmHg</span>
+                    </div>
+                    <div class="vital-block">
+                        <span class="v-label v-yellow">GLU</span>
+                        <div class="v-value" id="v-glu" style="color:var(--lp-yellow-bright); font-size: 2.5rem;">--</div>
+                        <span class="v-unit">mmol/l</span>
+                    </div>
+                    <div class="vital-block v-bp">
+                        <span class="v-label v-white">NIBP</span>
+                        <div class="v-value" id="v-bp">--/--</div>
+                        <div id="bp-status" style="font-size:0.6rem; color:var(--lp-yellow);">READY</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lp-hardware-btns">
+                <div class="monitor-footer">
+                    <button class="lp-btn" id="hw-nibp">NIBP</button>
+                    <button class="lp-btn" id="hw-shock" style="background: var(--lp-red); color: white;">VÝBOJ</button>
+                    <button class="lp-btn">SYNC</button>
+                    <button class="lp-btn">PACER</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: PATIENT & ACTIONS -->
+        <div class="right-panel">
+            <div class="patient-view" id="patient-container">
+                <!-- SVG Silhouette -->
+                <svg viewBox="0 0 200 400" class="silhouette">
+                    <path d="M100,20 C110,20 120,30 120,45 C120,60 110,70 100,70 C90,70 80,60 80,45 C80,30 90,20 100,20 M100,70 L100,100 M60,100 L140,100 L150,200 L130,200 L120,120 L120,250 L140,380 L110,380 L100,280 L90,380 L60,380 L80,250 L80,120 L70,200 L50,200 Z" fill="#444" stroke="#888" stroke-width="2"/>
+                    <!-- Markers -->
+                    <circle id="marker-head" cx="100" cy="45" r="5" fill="var(--lp-blue)" class="clinical-marker hidden"/> <!-- Cyanosis -->
+                    <circle id="marker-body" cx="100" cy="150" r="50" fill="white" opacity="0.1" class="clinical-marker"/> <!-- Pallor -->
+                </svg>
+                <div class="patient-status-overlay">
+                    <strong>Klinický stav:</strong> <span id="p-status">Bezvědomí, cyanóza rtů, mělké dýchání.</span><br>
+                    <strong>GCS:</strong> <span id="p-gcs">3</span> (E1, V1, M1)
+                </div>
+            </div>
+
+            <div class="mini-log" id="event-log"></div>
+
+            <div class="action-sections">
+                <div class="section-card">
+                    <div class="action-group">
+                        <h3>DOPYTOVÁNÍ & ANAMNÉZA</h3>
+                        <button class="lp-btn" data-action="talk_to_patient">Oslovit pacienta</button>
+                        <button class="lp-btn" data-action="ask_history">Odebrat anamnézu (SAMPLED)</button>
+                    </div>
+                    
+                    <div class="action-group">
+                        <h3>RESUSCITACE</h3>
+                        <button class="lp-btn" data-action="cpr_start">Zahájit KPR</button>
+                    </div>
+
+                    <h3>Diagnostika</h3>
+                    <div class="btn-grid">
+                        <button class="lp-btn" data-action="check_pupils">Zornice</button>
+                        <button class="lp-btn" data-action="measure_glu">Změřit glykémii</button>
+                        <button class="lp-btn" data-action="connect_leads">EKG elektrody</button>
+                        <button class="lp-btn" data-action="connect_spo2">Pulzní oxymetrie</button>
+                        <button class="lp-btn" data-action="connect_nibp">NIBP manžeta</button>
+                        <button class="lp-btn" data-action="connect_co2">Kapnografie (EtCO2)</button>
+                    </div>
+                </div>
+
+                <div class="section-card" style="border-left-color: var(--lp-red);">
+                    <h3>Resuscitace (KPR)</h3>
+                    <div class="btn-grid">
+                        <button class="lp-btn" data-action="cpr_start" id="cpr-btn">Zahájit KPR</button>
+                        <button class="lp-btn" data-action="cpr_analyze">Analýza rytmu</button>
+                        <button class="lp-btn" data-action="cpr_shock" style="background: var(--lp-red);">VÝBOJ (Shock)</button>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3>Terapeutické výkony</h3>
+                    <div class="btn-grid">
+                        <button class="lp-btn" data-action="iv_access">I.V. vstup</button>
+                        <button class="lp-btn" data-action="intubate">OTI (Intubace)</button>
+                        <button class="lp-btn" id="open-drug-modal">Příprava farmakoterapie</button>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <h3>Inventář (Připravené léky)</h3>
+                    <div id="inventory-list" class="btn-grid">
+                        <!-- Syringes will appear here -->
+                    </div>
+                    <div class="section-card">
+                        <h3>Zásah & Transport</h3>
+                        <div class="btn-grid">
+                            <button class="lp-btn" data-action="transport_start" style="background: var(--lp-yellow); color: black;">Zahájit transport</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRUG PREP MODAL -->
+    <div id="drug-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Příprava léku</h2>
+                <button id="close-modal" class="lp-btn">Zavřít</button>
+            </div>
+            
+            <div class="prep-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+                <div class="prep-step">
+                    <h4>1. Látka</h4>
+                    <div class="prep-options">
+                        <button class="option-btn" data-drug="Noradrenalin">Noradrenalin</button>
+                        <button class="option-btn" data-drug="Naloxon">Naloxon</button>
+                        <button class="option-btn" data-drug="Adrenalin">Adrenalin</button>
+                        <button class="option-btn" data-drug="Ringer">Ringer</button>
+                        <button class="option-btn" data-drug="Glukóza 5%">Glukóza 5%</button>
+                    </div>
+                </div>
+                <div class="prep-step">
+                    <h4>2. Dávka (mg/ml)</h4>
+                    <input type="number" id="input-dose" class="lp-input" placeholder="Zadejte mg/ml" step="0.1">
+                    <div class="prep-options" style="margin-top:10px;">
+                        <button class="option-btn tiny" data-preset-dose="0.4">0.4</button>
+                        <button class="option-btn tiny" data-preset-dose="1">1</button>
+                        <button class="option-btn tiny" data-preset-dose="5">5</button>
+                    </div>
+                </div>
+                <div class="prep-step">
+                    <h4>3. Ředidlo</h4>
+                    <div class="prep-options">
+                        <button class="option-btn selected" data-solvent="Bez ředění">Bez ředění</button>
+                        <button class="option-btn" data-solvent="FR 1/1">FR 1/1</button>
+                        <button class="option-btn" data-solvent="Ringer">Ringer</button>
+                    </div>
+                </div>
+                <div class="prep-step">
+                    <h4>4. Objem (ml)</h4>
+                    <input type="number" id="input-size" class="lp-input" placeholder="Cílový ml">
+                    <div class="prep-options" style="margin-top:10px;">
+                        <button class="option-btn tiny" data-preset-size="2">2</button>
+                        <button class="option-btn tiny" data-preset-size="5">5</button>
+                        <button class="option-btn tiny" data-preset-size="10">10</button>
+                        <button class="option-btn tiny" data-preset-size="20">20</button>
+                        <button class="option-btn tiny" data-preset-size="500">500</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prep-summary" id="prep-summary">
+                Vyberte lék a stříkačku k přípravě...
+            </div>
+
+            <button id="finish-prep" class="lp-btn yellow hidden" style="color:black;">Natáhnout a připravit</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

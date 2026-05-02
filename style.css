@@ -1,0 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+    --lp-bg: #1a1c1e;
+    --lp-case: #2c2f33;
+    --lp-bezel: #121416;
+    --lp-yellow: #f1c40f;
+    --lp-green: #2ecc71;
+    --lp-blue: #3498db;
+    --lp-white: #ecf0f1;
+    --lp-red: #e74c3c;
+    --lp-yellow-bright: #ffeb3b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+.hidden { display: none !important; }
+
+body {
+    background-color: #050505;
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+}
+
+/* Container */
+.main-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 450px;
+    width: 100vw;
+    height: 100vh;
+    gap: 10px;
+    padding: 10px;
+}
+
+/* Lifepak Monitor */
+.lifepak-15 {
+    background: var(--lp-case);
+    border: 15px solid var(--lp-bezel);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 50px rgba(0,0,0,0.5);
+}
+
+.screen {
+    background: #000;
+    flex: 1;
+    margin: 10px;
+    border: 2px solid #333;
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    padding: 10px;
+    gap: 10px;
+}
+
+/* Waveforms */
+.waveforms {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.waveform-box {
+    height: 100px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid #222;
+}
+
+.wave-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.7rem;
+    font-weight: bold;
+    z-index: 10;
+}
+
+.wave-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Vitals Side */
+.vitals-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vital-block {
+    background: #111;
+    border-radius: 4px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.v-label { font-size: 0.8rem; font-weight: bold; }
+.v-value { font-family: 'Share Tech Mono', monospace; font-size: 3.5rem; line-height: 1; text-align: right; }
+.v-unit { font-size: 0.7rem; text-align: right; color: #666; }
+
+.v-hr { color: var(--lp-green); }
+.v-spo2 { color: var(--lp-blue); }
+.v-co2 { color: var(--lp-yellow); }
+.v-bp { color: var(--lp-white); height: 120px; }
+.v-bp .v-value { font-size: 2.5rem; margin-top: 10px; }
+
+/* Right Panel: Patient & Controls */
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: hidden;
+}
+
+.patient-view {
+    flex-shrink: 0; /* Prevents shrinking */
+    height: 380px;
+    background: #111;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid #444;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.silhouette {
+    height: 100%;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));
+}
+
+.clinical-marker {
+    transition: opacity 0.5s;
+}
+
+.patient-status-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.85);
+    padding: 12px;
+    font-size: 0.85rem;
+    border-top: 1px solid #333;
+}
+
+/* Actions */
+.action-sections {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.section-card {
+    background: #1a1c1e;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--lp-yellow);
+}
+
+.section-card h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.lp-btn {
+    background: #333;
+    border: none;
+    color: white;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.8rem;
+    transition: 0.2s;
+}
+
+.lp-btn:hover { background: #444; border-bottom: 2px solid var(--lp-yellow); }
+.lp-btn.active { background: var(--lp-yellow); color: black; }
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: #222;
+    width: 600px;
+    border-radius: 12px;
+    border: 1px solid #444;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 10px; }
+
+.prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.prep-step h4 { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-bottom: 10px; }
+.prep-options { display: flex; flex-direction: column; gap: 5px; }
+
+.option-btn {
+    background: #333;
+    border: 1px solid #444;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.option-btn.selected { border-color: var(--lp-yellow); background: #3a3a3a; }
+
+.option-btn.tiny {
+    padding: 5px;
+    font-size: 0.6rem;
+    text-align: center;
+}
+
+.lp-input {
+    background: #111;
+    border: 1px solid #444;
+    color: var(--lp-yellow-bright);
+    padding: 8px;
+    width: 100%;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+}
+
+.lp-input:focus {
+    border-color: var(--lp-yellow);
+    outline: none;
+}
+
+/* Event Log */
+.mini-log {
+    background: #000;
+    height: 120px;
+    flex-shrink: 0; /* Prevents shrinking */
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    overflow-y: auto;
+    border: 1px solid #222;
+}
+
+.log-line { color: #aaa; margin-bottom: 4px; }
+.log-line .time { color: #666; margin-right: 5px; }
+
+.hidden { display: none !important; }
+
+/* Animations */
+@keyframes pulse-green {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+.vital-warning { animation: pulse-green 1s infinite; color: var(--lp-red) !important; }
+
+/* Lifepak Buttons at bottom */
+.lp-hardware-btns {
+    height: 60px;
+    background: var(--lp-bezel);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 50px;
+}
+
+.hw-btn {
+    width: 80px;
+    height: 30px;
+    background: #444;
+    border-radius: 5px;
+    border: 1px solid #666;
+}
+
+.hw-btn.yellow { background: var(--lp-yellow); }
